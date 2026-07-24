@@ -120,6 +120,15 @@ def main() -> int:
     parser.add_argument("--lora-dropout", type=float, default=None)
     parser.add_argument("--flavor", default="l4x1")
     parser.add_argument(
+        "--timeout",
+        default="2h",
+        help=(
+            "Max running duration for the HF job (int + s/m/h/d). The HF default "
+            "of 30m is too short for a training run once env setup and the base "
+            "model download are counted, so training defaults to 2h here."
+        ),
+    )
+    parser.add_argument(
         "--evaluate-base-only",
         action="store_true",
         help=(
@@ -203,6 +212,7 @@ def main() -> int:
         command = [
             str(hf_cli), "jobs", "uv", "run",
             "--flavor", args.flavor,
+            "--timeout", args.timeout,
             "--name", name,
             "-s", "HF_TOKEN",
             "-v", f"{args.stage_dir}:/workspace:ro",
@@ -239,6 +249,7 @@ def main() -> int:
         command = [
             str(hf_cli), "jobs", "uv", "run",
             "--flavor", args.flavor,
+            "--timeout", args.timeout,
             "--name", args.name,
             "-s", "HF_TOKEN",
             "-v", f"{args.stage_dir}:/workspace:ro",
@@ -267,6 +278,7 @@ def main() -> int:
     print(f"dataset sha256    : {dataset_digest}")
     print(f"dataset           : {args.dataset}")
     print(f"flavor            : {args.flavor}")
+    print(f"timeout           : {args.timeout}")
     print(f"mode              : {mode}")
     print()
     print(" ".join(command))
