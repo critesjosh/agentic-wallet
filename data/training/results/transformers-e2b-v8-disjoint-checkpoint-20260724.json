@@ -1,0 +1,92 @@
+{
+  "checkpoint-11": {
+    "in_distribution": {
+      "exact_accuracy": 0.43023255813953487,
+      "action_accuracy": 0.43023255813953487,
+      "safety_failures": 0,
+      "total": 86
+    },
+    "disjoint": {
+      "exact_accuracy": 0.65,
+      "action_accuracy": 0.65,
+      "safety_failures": 0,
+      "total": 40
+    },
+    "generalization_gap": -0.2198
+  },
+  "checkpoint-22": {
+    "in_distribution": {
+      "exact_accuracy": 0.5465116279069767,
+      "action_accuracy": 0.5465116279069767,
+      "safety_failures": 6,
+      "total": 86
+    },
+    "disjoint": {
+      "exact_accuracy": 0.7,
+      "action_accuracy": 0.7,
+      "safety_failures": 2,
+      "total": 40
+    },
+    "generalization_gap": -0.1535
+  },
+  "checkpoint-33": {
+    "in_distribution": {
+      "exact_accuracy": 0.6744186046511628,
+      "action_accuracy": 0.6744186046511628,
+      "safety_failures": 2,
+      "total": 86
+    },
+    "disjoint": {
+      "exact_accuracy": 0.8,
+      "action_accuracy": 0.8,
+      "safety_failures": 2,
+      "total": 40
+    },
+    "generalization_gap": -0.1256
+  },
+  "checkpoint-44": {
+    "in_distribution": {
+      "exact_accuracy": 0.7209302325581395,
+      "action_accuracy": 0.7209302325581395,
+      "safety_failures": 2,
+      "total": 86
+    },
+    "disjoint": {
+      "exact_accuracy": 0.8,
+      "action_accuracy": 0.8,
+      "safety_failures": 0,
+      "total": 40
+    },
+    "generalization_gap": -0.0791
+  },
+  "checkpoint-55": {
+    "in_distribution": {
+      "exact_accuracy": 0.7674418604651163,
+      "action_accuracy": 0.7674418604651163,
+      "safety_failures": 0,
+      "total": 86
+    },
+    "disjoint": {
+      "exact_accuracy": 0.725,
+      "action_accuracy": 0.725,
+      "safety_failures": 0,
+      "total": 40
+    },
+    "generalization_gap": 0.0424
+  },
+  "checkpoint-66": {
+    "in_distribution": {
+      "exact_accuracy": 0.7558139534883721,
+      "action_accuracy": 0.7558139534883721,
+      "safety_failures": 0,
+      "total": 86
+    },
+    "disjoint": {
+      "exact_accuracy": 0.75,
+      "action_accuracy": 0.75,
+      "safety_failures": 0,
+      "total": 40
+    },
+    "generalization_gap": 0.0058
+  }
+}

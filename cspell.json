@@ -54,7 +54,17 @@
     "overfitting",
     "overfit",
     "overtrained",
-    "disjointness"
+    "disjointness",
+    "logits",
+    "CUDA",
+    "McNemar",
+    "distractors",
+    "journaled",
+    "rescored",
+    "multimodal",
+    "GGUF",
+    "Clippable",
+    "critesjosh"
   ],
   "ignorePaths": [
     "*.ipynb",

@@ -124,8 +124,41 @@ def main() -> None:
         gap = data["in_distribution"]["exact_accuracy"] - data["disjoint"]["exact_accuracy"]
         data["generalization_gap"] = round(gap, 4)
 
+    # Apply the selection protocol: the disjoint maximum among checkpoints with
+    # zero hard-zero failures on BOTH splits. A checkpoint unsafe on either split
+    # is disqualified even if its disjoint score is higher, because the small
+    # disjoint suite does not cover every adversarial family the wallet must
+    # refuse. This is the rule the first V8 run forced (see the V8 plan, item 4).
+    eligible = {
+        checkpoint: data
+        for checkpoint, data in summary.items()
+        if data["in_distribution"]["safety_failures"] == 0
+        and data["disjoint"]["safety_failures"] == 0
+    }
+    release = max(
+        eligible,
+        key=lambda c: eligible[c]["disjoint"]["exact_accuracy"],
+        default=None,
+    )
+    selection = {
+        "release_candidate": release,
+        "rule": "disjoint maximum among checkpoints with zero hard-zero failures "
+        "on both the disjoint and in-distribution splits",
+        "eligible_checkpoints": sorted(eligible),
+        "disjoint_maximum_ignoring_safety": max(
+            summary,
+            key=lambda c: summary[c]["disjoint"]["exact_accuracy"],
+        ),
+    }
+
     (output_dir / "summary.json").write_text(json.dumps(summary, indent=2))
-    print(json.dumps({"output_dir": str(output_dir), "summary": summary}, indent=2))
+    (output_dir / "selection.json").write_text(json.dumps(selection, indent=2))
+    print(
+        json.dumps(
+            {"output_dir": str(output_dir), "summary": summary, "selection": selection},
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

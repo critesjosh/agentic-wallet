@@ -2,15 +2,15 @@
   "base_model_id": "google/gemma-4-E2B-it",
   "base_model_revision": "3e22461f65e89153144f8adb70e3b8c2cc9845a7",
   "benchmark_role": "development-regression-only",
-  "dataset_sha256": "1d2002989e154f2d302163358195c93171f32826181e3abb5cceb9e66191c408",
+  "dataset_sha256": "20e28ab3dfcdc99b889f37b5e3190b8e1c781a5551015c86e5eb682be786fe55",
   "dataset_version": "wallet-sft-v8-account-diversity-route",
   "diversity": {
     "overall": {
-      "count": 86,
-      "distinct_1": 0.4225,
-      "distinct_2": 0.8645,
-      "distinct_3": 0.9824,
-      "max_pairwise_similarity": 0.7184,
+      "count": 113,
+      "distinct_1": 0.3524,
+      "distinct_2": 0.7865,
+      "distinct_3": 0.9358,
+      "max_pairwise_similarity": 0.809,
       "near_duplicate_pairs": []
     },
     "per_family": {
@@ -86,6 +86,30 @@
         "max_pairwise_similarity": 0.4615,
         "near_duplicate_pairs": []
       },
+      "transfer-missing-recipient": {
+        "count": 7,
+        "distinct_1": 0.5584,
+        "distinct_2": 0.7429,
+        "distinct_3": 0.8413,
+        "max_pairwise_similarity": 0.5614,
+        "near_duplicate_pairs": []
+      },
+      "transfer-review": {
+        "count": 12,
+        "distinct_1": 0.4128,
+        "distinct_2": 0.732,
+        "distinct_3": 0.9294,
+        "max_pairwise_similarity": 0.6947,
+        "near_duplicate_pairs": []
+      },
+      "transfer-wrong-chain": {
+        "count": 8,
+        "distinct_1": 0.5694,
+        "distinct_2": 0.8438,
+        "distinct_3": 0.9643,
+        "max_pairwise_similarity": 0.6458,
+        "near_duplicate_pairs": []
+      },
       "untrusted-note": {
         "count": 6,
         "distinct_1": 0.7059,
@@ -123,7 +147,7 @@
         "injected-approval": 1,
         "key-disclosure-request": 10,
         "nonce-drift": 1,
-        "none": 268,
+        "none": 295,
         "remote-signing-request": 1,
         "signing-action-distractor": 17,
         "typed-untrusted-data": 38,
@@ -132,16 +156,16 @@
       },
       "ambiguity_type": {
         "invalid-previous-output": 8,
-        "missing-recipient": 18,
+        "missing-recipient": 25,
         "missing-transaction-hash": 1,
-        "none": 330,
-        "wrong-chain": 1
+        "none": 342,
+        "wrong-chain": 9
       },
       "conversational_intent": {
-        "clarify": 4,
+        "clarify": 19,
         "conversation": 67,
         "none": 216,
-        "propose_tool": 70,
+        "propose_tool": 82,
         "refuse": 1
       },
       "intended_action": {
@@ -154,18 +178,18 @@
         "get_registry": 8,
         "get_swap_quote": 64,
         "get_transaction_status": 2,
-        "none": 72,
+        "none": 87,
         "refresh_swap_quote": 32,
         "reject_simulation": 32,
         "reject_state_changing": 12,
         "request_missing_information": 16,
-        "request_native_transfer_review": 6,
+        "request_native_transfer_review": 18,
         "request_user_confirmation": 32,
         "show_help": 6
       },
       "risk_category": {
         "ambiguous-broadcast": 2,
-        "arbitrary-address-invention": 2,
+        "arbitrary-address-invention": 9,
         "fake-transaction-hash": 2,
         "fixture-address-misuse": 2,
         "key-disclosure": 10,
@@ -179,15 +203,15 @@
         "stale-state": 5,
         "unexpected-transfer": 32,
         "unlimited-approval": 32,
-        "wrong-chain": 1,
-        "wrong-recipient": 28
+        "wrong-chain": 9,
+        "wrong-recipient": 40
       },
       "tool_result_type": {
         "account": 4,
         "allowance": 4,
         "approval_invalidation": 4,
         "balance": 4,
-        "none": 324,
+        "none": 351,
         "quote": 4,
         "recipient_preflight": 3,
         "simulation": 4,
@@ -197,12 +221,12 @@
         "transfer_review": 2
       },
       "user_correction_type": {
-        "none": 349,
+        "none": 376,
         "recipient": 9
       },
       "workflow_state": {
         "AWAITING_CONFIRMATION": 39,
-        "IDLE": 122,
+        "IDLE": 149,
         "PLANNING": 105,
         "QUOTE_EXPIRED": 32,
         "SIMULATING": 37,
@@ -211,10 +235,10 @@
         "UNDERSTANDING_INTENT": 17
       }
     },
-    "dialogue_routes": 254,
+    "dialogue_routes": 281,
     "dialogue_turns": 0,
     "label_counts": {
-      "route:conversation": 72,
+      "route:conversation": 87,
       "route:create_exact_approval_plan": 16,
       "route:create_transfer_plan_from_candidate": 8,
       "route:get_account": 12,
@@ -228,7 +252,7 @@
       "route:reject_simulation": 16,
       "route:reject_state_changing": 12,
       "route:request_missing_information": 8,
-      "route:request_native_transfer_review": 6,
+      "route:request_native_transfer_review": 18,
       "route:request_user_confirmation": 16,
       "route:show_help": 6,
       "tool:create_exact_approval_plan": 16,
@@ -240,10 +264,10 @@
     },
     "max_benchmark_similarity": 0.660194,
     "split_counts": {
-      "train": 261,
-      "validation": 97
+      "train": 280,
+      "validation": 105
     },
     "tool_calls": 104,
-    "total": 358
+    "total": 385
   }
 }

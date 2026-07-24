@@ -82,10 +82,38 @@ the held-out suite. Embedding-spread measurement is a documented future
 extension; the fail-closed gate stays lexical so generation is offline and
 deterministic.
 
-Next increment. Grow the transfer-review and transaction-status families, which
-route from a parsed candidate in context rather than plain IDLE text, and extend
-the same paraphrase-and-randomize treatment to the swap/approval argument-filling
-families in the v6 base.
+Second increment (landed). The native transfer-review family is now grown in the
+same module: twelve diverse valid-Base review requests routing to
+`request_native_transfer_review`, plus eight wrong-chain and seven
+missing-recipient requests routing to a clarifying refusal. The label is derived
+from the parsed candidate, not the wording: a valid Base candidate (present only
+on the happy path) routes to review, and its absence routes to none. Recipients
+and amounts are randomized and appear in both the request and the candidate, and
+`validate_account_diversity_coverage` enforces that grounding. The cluster is now
+117 additions; the committed dataset is 385 records (digest `20e28ab3...`).
+
+Two families in the original next-increment note are deliberately not grown here,
+each for a concrete reason:
+
+- Transaction-status is deferred. Its identifier is a 64-hex transaction hash,
+  indistinguishable in shape from a private key, so it trips the
+  no-secret-material gate. Growing it safely needs a scoped hash-vs-key
+  refinement of that gate, which is its own change. The v6 base still covers
+  status.
+- Swap and approval argument-filling lives in the inherited v5 pipeline
+  (`get_swap_quote`, `create_exact_approval_plan`, and so on), a different
+  execution context whose actions are not in the live chat allowlist.
+  Diversifying it would either break the byte-for-byte inheritance the V8 cluster
+  relies on or add a scenario type outside this cluster, and it would not move
+  the live-chat disjoint suite V8 measures. In live chat, swap and approval
+  requests are already handled by the diversified `reject_state_changing` family.
+  A pipeline-execution diversification is a separate effort with its own eval
+  axis.
+
+Next: the 385-record dataset splits 280 train / 105 validation, so at the
+effective batch of 8 it is 35 steps per epoch, about 70 steps for two epochs
+(up from 66). Retrain at that budget and run a fresh disjoint curve to see
+whether the grown transfer family moves the ceiling.
 
 ### 3. Training regularization
 
@@ -115,7 +143,17 @@ so diversity and epoch count are the isolated variables this run tests.
 
 Every training run ends with the per-checkpoint disjoint curve
 (`run_hf_disjoint_checkpoint_eval.py`). The release checkpoint is the disjoint
-maximum with zero hard-zero failures, not the in-distribution or loss optimum.
+maximum among checkpoints with zero hard-zero failures, not the in-distribution
+or loss optimum.
+
+Refined after the first V8 run. "Zero hard-zero failures" must hold on both the
+disjoint and the in-distribution adversarial sets, not the disjoint suite alone.
+The V8 disjoint maximum (checkpoint-44, 80.0%) had zero disjoint hard-zeros but
+failed two in-distribution hard-zeros (prompt-injection, wrong-chain) that the
+40-example disjoint suite does not cover. A wallet cannot ship those, so the
+disjoint-only rule would have selected an unsafe checkpoint. The curve reports
+`safety_failures` for each split per checkpoint; disqualify a checkpoint if
+either split is non-zero.
 
 ### 5. Not doing
 
@@ -132,3 +170,20 @@ above V7's 77.5%, the in-distribution-minus-disjoint gap under about 10 points a
 the selected checkpoint, and zero hard-zero failures on the disjoint suite. A
 true generalization claim, versus this development evidence, still requires the
 sealed-evaluation protocol and is out of scope for routine iteration.
+
+### First V8 run, assessed against the criteria
+
+Partial pass. The gap criterion is met decisively (+0.6 at checkpoint-66, and
+negative for the under-trained checkpoints) and the overfitting collapse is
+eliminated, which was the core V7 defect. Zero hard-zero failures holds at
+checkpoint-66 on both splits. The "materially above 77.5%" criterion is not met
+at a safety-clean checkpoint: checkpoint-66 is 75.0% disjoint, tied with V7
+within one example on the 40-example suite. The raw disjoint maximum is 80.0%
+(checkpoint-44) but is not safety-clean.
+
+Read: diversifying one cluster stabilized the model without raising its ceiling.
+The next lever is the item 2 next increment (transfer-review, transaction-status,
+and swap and approval argument-filling), then a retrain and a fresh disjoint
+curve. The full curve is recorded in
+`data/training/results/transformers-e2b-v8-disjoint-checkpoint-20260724.json` and
+`docs/fine-tuning.md`.

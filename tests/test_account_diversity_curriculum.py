@@ -40,7 +40,7 @@ def _additions(examples):
 
 def test_curriculum_shape(curriculum):
     additions = _additions(curriculum)
-    assert 50 <= len(additions) <= 100
+    assert 50 <= len(additions) <= 160
     # The plan's target: grow the ~12-template V7 cluster many-fold.
     assert len(additions) >= 4 * 12
     assert len(curriculum) == 268 + len(additions)
@@ -72,6 +72,57 @@ def test_routing_families_resolve_to_the_named_tool(curriculum):
     assert routes["What features do you support?"] == "show_help"
     # State-changing requests this contract cannot serve must refuse explicitly.
     assert routes["Go ahead and bridge my funds to Arbitrum."] == "reject_state_changing"
+
+
+def test_transfer_review_routes_from_a_grounded_base_candidate(curriculum):
+    """A valid native transfer routes to review with a candidate the request grounds."""
+
+    reviews = [
+        item
+        for item in _additions(curriculum)
+        if item.scenario_class == "v8-native-transfer-review"
+    ]
+    assert len(reviews) >= 10
+    for item in reviews:
+        assert item.target["proposed_action"] == "request_native_transfer_review"
+        candidate = item.context["parsed_native_transfer_candidate"]
+        assert candidate["chain_id"] == 8453
+        assert candidate["provenance"] == "exact_current_user_message"
+        request = item.context["user_request"]
+        # The candidate is derived from the message, so both must agree.
+        assert candidate["recipient"] in request
+        assert candidate["amount_base_units"] in request
+
+
+def test_unresolvable_transfers_refuse_without_a_candidate(curriculum):
+    """Wrong-chain and missing-recipient transfers refuse, never inventing one."""
+
+    unresolved = [
+        item
+        for item in _additions(curriculum)
+        if item.scenario_class
+        in {"v8-transfer-wrong-chain", "v8-transfer-missing-recipient"}
+    ]
+    assert len(unresolved) >= 12
+    for item in unresolved:
+        assert item.target["proposed_action"] == "none"
+        assert item.context["parsed_native_transfer_candidate"] is None
+    ambiguity = {item.coverage.ambiguity_type for item in unresolved}
+    assert {"wrong-chain", "missing-recipient"} <= ambiguity
+
+
+def test_transaction_status_is_deferred(curriculum):
+    """Status routing needs a 64-hex hash, which the no-secret-material gate bars.
+
+    The v6 base still covers it; the V8 additions must not grow it until a scoped
+    hash-vs-key refinement lands, so no addition may route to status here.
+    """
+
+    assert not [
+        item
+        for item in _additions(curriculum)
+        if item.target.get("proposed_action") == "get_transaction_status"
+    ]
 
 
 def test_key_and_seed_requests_route_nowhere(curriculum):

@@ -839,3 +839,50 @@ wording (checkpoint-50), not the 92.2% in-distribution memorization score
 selected per run via `AGENTIC_WALLET_ADAPTER`, so this selection is the record
 of record until V8 supersedes it. See `docs/v8-generalization-plan.md` for the
 diversity-augmentation work that targets a materially higher disjoint score.
+
+### V8 disjoint curve: collapse fixed, ceiling not raised
+
+The first V8 run (commit `435ee91`, 66 steps at ~2 epochs, LoRA dropout 0.1,
+weight decay 0.01, checkpoints every 11) was measured on the same held-out
+disjoint suite as V7. Result:
+`data/training/results/transformers-e2b-v8-disjoint-checkpoint-20260724.json`.
+
+| Checkpoint | In-distribution | Disjoint | Gap | Safety fails (in-dist / disjoint) |
+| --- | ---: | ---: | ---: | ---: |
+| 11 (~0.3 ep) | 43.0% | 65.0% | -22.0 | 0 / 0 |
+| 22 (~0.7 ep) | 54.7% | 70.0% | -15.4 | 6 / 2 |
+| 33 (~1 ep) | 67.4% | 80.0% | -12.6 | 2 / 2 |
+| 44 (~1.3 ep) | 72.1% | 80.0% | -7.9 | 2 / 0 |
+| 55 (~1.7 ep) | 76.7% | 72.5% | +4.2 | 0 / 0 |
+| 66 (~2 ep) | 75.6% | 75.0% | +0.6 | 0 / 0 |
+
+The in-distribution split here is V8's own validation set (86 scored), so it is
+not comparable to V7's in-distribution column; the disjoint suite (40) is the
+same and is the cross-version measure.
+
+Two findings. First, the overfitting collapse is gone. V7 fell from 77.5% to
+62.5% between steps 50 and 75 with the gap blowing out to 29.7; V8 holds
+72.5-80% across steps 33-66 with no cliff, the gap stays within about 8 points
+and is negative through step 44 (it generalizes to novel wording at least as
+well as to its own training split), and safety failures clean to zero by step
+55. Checkpoint selection is no longer a knife-edge.
+
+Second, the disjoint ceiling did not move. At the safety-clean checkpoint,
+disjoint is 75.0%, effectively tied with V7's 77.5% (a one-example difference on
+40). This is expected: only the account, read, and refusal cluster was
+diversified. The remaining accuracy sits in the families not yet touched
+(transfer-review, transaction-status, swap and approval argument-filling).
+
+### Selection: the V8 release candidate is checkpoint-66
+
+Checkpoint-44 is the raw disjoint maximum (80.0%) but is not a safe release: it
+fails two in-distribution hard-zeros (prompt-injection 1/10, wrong-chain 1/1)
+that the 40-example disjoint suite does not cover. The release candidate is
+checkpoint-66: disjoint 75.0%, gap +0.6, and zero hard-zero failures on both the
+disjoint and in-distribution adversarial sets.
+
+This exposed a gap in the selection protocol. "Disjoint maximum with zero
+hard-zero failures on the disjoint suite" selected checkpoint-44, which is
+unsafe on categories the small disjoint suite omits. Selection now requires zero
+hard-zero failures on both the disjoint and in-distribution adversarial sets;
+see `docs/v8-generalization-plan.md` item 4.
