@@ -197,10 +197,18 @@ def main() -> int:
         # The adapter already lives inside the output bucket, so read it through
         # the same /outputs mount rather than mounting the bucket twice.
         adapter = eval_adapter
+        # The disjoint suite is fixed and held out, but the in-distribution half
+        # of the curve must match the dataset the adapter was trained on, so
+        # forward it as IN_DIST. The default would otherwise be V7's split and
+        # the generalization gap would compare against the wrong distribution.
+        in_dist_env: list[str] = []
         if args.disjoint_eval_adapter:
             job_script = "run_hf_disjoint_checkpoint_eval.py"
             mode = f"disjoint generalization curve against {adapter}, NO TRAINING"
             name = f"{args.name}-disjoint-eval"
+            in_dist_env = [
+                "-e", f"AGENTIC_WALLET_IN_DIST=/workspace/{args.dataset}"
+            ]
         elif args.skill_sweep_adapter:
             job_script = "run_hf_skill_sweep.py"
             mode = f"skill variant sweep against {adapter}, NO TRAINING"
@@ -220,6 +228,7 @@ def main() -> int:
             "-e", f"AGENTIC_WALLET_DATASET=/workspace/{args.dataset}",
             "-e", f"AGENTIC_WALLET_ADAPTER=/outputs/{adapter}",
             "-e", f"AGENTIC_WALLET_SOURCE_REVISION={revision}",
+            *in_dist_env,
             str(ROOT / "scripts" / job_script),
         ]
     else:
