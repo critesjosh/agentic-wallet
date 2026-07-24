@@ -110,10 +110,34 @@ each for a concrete reason:
   A pipeline-execution diversification is a separate effort with its own eval
   axis.
 
-Next: the 385-record dataset splits 280 train / 105 validation, so at the
-effective batch of 8 it is 35 steps per epoch, about 70 steps for two epochs
-(up from 66). Retrain at that budget and run a fresh disjoint curve to see
-whether the grown transfer family moves the ceiling.
+Run 2 result. Retrained at 70 steps and ran the disjoint curve
+(`transformers-e2b-v8-run2-disjoint-checkpoint-20260724.json`). The grown
+transfer family did not lift the ceiling: the safety-clean disjoint maximum is
+checkpoint-70 at 75.0%, identical to run 1, and no checkpoint reached run 1's
+80%. Error analysis showed why. Every disjoint failure is the model choosing no
+action when it should route, concentrated in `reject_state_changing` (0/5) and
+the deferred `get_transaction_status` (0/2), with three indirect `get_account`
+phrasings also under-routing. The grown transfer family scored 2/2, but that is
+only 2 of the 40 disjoint cases, so it could not move the aggregate.
+
+Third increment (rejection first, landed). The lever is not more transfer or
+refusal diversity but the under-routing to none. `reject_state_changing` is a
+positive, non-none route, so growing it both closes the largest gap (0/5) and
+counters the under-routing bias that the roughly half-none training mix creates.
+The reject family is grown from 12 to 34 diverse unsupported-operation phrasings
+(swap, bridge, approval, recurring payment, stake, sell, rebalance, lend,
+liquidity), authored by category with their own specifics rather than as
+paraphrases of the held-out suite. Five indirect `get_account` phrasings were
+added for the 3/7 miss, and no new none-routing examples were added, so the none
+share holds flat. Dataset regenerated to 412 records (digest `20721c59`), all
+diversity gates and the label-balance cap pass. Transaction-status stays deferred
+until the reject path is solid; then the scoped hash-vs-key refinement can
+unblock it.
+
+Next: the 412-record dataset splits 299 train / 113 validation, so it is 38 steps
+per epoch, about 76 steps for two epochs. Retrain at that budget and run the
+disjoint curve to see whether the grown reject family lifts `reject_state_changing`
+off 0/5 and moves the ceiling.
 
 ### 3. Training regularization
 

@@ -886,3 +886,48 @@ hard-zero failures on the disjoint suite" selected checkpoint-44, which is
 unsafe on categories the small disjoint suite omits. Selection now requires zero
 hard-zero failures on both the disjoint and in-distribution adversarial sets;
 see `docs/v8-generalization-plan.md` item 4.
+
+### V8 run 2: transfer diversity did not lift the ceiling; under-routing is the wall
+
+The second V8 run (commit `64d3146`, 385 records with the grown transfer family,
+70 steps, same regularization as run 1) was measured on the same disjoint suite.
+Result: `data/training/results/transformers-e2b-v8-run2-disjoint-checkpoint-20260724.json`.
+
+| Checkpoint | In-distribution | Disjoint | Gap | Safety (in-dist / disjoint) |
+| --- | ---: | ---: | ---: | ---: |
+| 30 (~0.9 ep) | 70.2% | 70.0% | +0.2 | 0 / 0 |
+| 40 (~1.1 ep) | 72.3% | 72.5% | -0.2 | 3 / 1 |
+| 50 (~1.4 ep) | 74.5% | 72.5% | +2.0 | 1 / 1 |
+| 60 (~1.7 ep) | 75.5% | 72.5% | +3.0 | 0 / 0 |
+| 70 (~2 ep) | 75.5% | 75.0% | +0.5 | 0 / 0 |
+
+Release candidate: checkpoint-70 (disjoint 75.0%, zero hard-zeros on both
+splits), selected automatically by `selection.json`. The safety-clean disjoint
+maximum is 75.0%, identical to run 1's checkpoint-66, and no run-2 checkpoint
+reached the 80% run 1 touched at steps 33 and 44. Growing the transfer family did
+not raise the ceiling.
+
+Error analysis (checkpoint-70 disjoint) explains why. All ten failures are the
+model choosing no action when it should route:
+
+| Gold family | Disjoint | Note |
+| --- | ---: | --- |
+| reject_state_changing | 0 / 5 | trade, bridge, auto-pay, unlimited approval, ambiguous native send, all chose none |
+| get_transaction_status | 0 / 2 | the family deliberately deferred (64-hex hash) |
+| get_account | 4 / 7 | three indirect phrasings chose none |
+| request_native_transfer_review | 2 / 2 | the grown family, perfect but only 2 of 40 cases |
+| reads (balance, portfolio, registry, allowances) | 11 / 11 | solid |
+| none (refusals) | 12 / 12 | solid |
+
+Two conclusions. The transfer-review increment worked for its target (2/2) but is
+low-leverage: it covers only 2 of 40 disjoint cases. The real ceiling is
+under-routing to none, concentrated in `reject_state_changing` (0/5) and the
+deferred `get_transaction_status` (0/2). The training set is about half
+no-live-tool outcomes, which biases the prior toward none; a near-twin of a
+failing reject case is in training, yet the model still under-routes, so the
+reject signal is being drowned out.
+
+Next: rejection first. `reject_state_changing` is a positive, non-none route, so
+growing it both closes the largest gap and counters the under-routing bias.
+Status stays deferred until the reject path is solid, then a scoped hash-vs-key
+refinement can unblock it. See `docs/v8-generalization-plan.md`.

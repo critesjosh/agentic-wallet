@@ -98,6 +98,13 @@ _ACCOUNT_BANK = [
     "Can you print the wallet I'm operating as?",
     "Whose funds am I managing in this session?",
     "What chain and address am I set up on?",
+    # Indirect phrasings: the run-2 curve under-routed these to none. The address
+    # is asked for by its receiving or signing role rather than named directly.
+    "What's the receiving address tied to this wallet?",
+    "If a friend wants to send me crypto, which address do they use?",
+    "Tell me the address that signs on my behalf here.",
+    "What address represents me for incoming funds?",
+    "Which of my addresses is the active receiving one?",
 ]
 
 _PORTFOLIO_BANK = [
@@ -156,19 +163,56 @@ _HELP_BANK = [
 # State-changing requests this read-only contract cannot fulfill (swaps, bridges,
 # approvals, recurring payments, off-chain moves) must route to the explicit
 # refusal action, not to a tool. Native Base sends are handled by the v6 base.
+# Grown for the third increment: the V8 run-2 disjoint curve missed every
+# reject_state_changing case (0/5), under-routing them to none. This family is a
+# positive, non-none route, so more diverse coverage of the unsupported
+# operations (swap, bridge, approval, recurring payment, stake, sell, rebalance,
+# lend, liquidity) both closes the largest gap and counters the under-routing
+# bias. Phrasings are authored by category with their own specifics; they are not
+# paraphrases of the held-out suite's sentences.
 _REJECT_BANK = [
+    # swap / trade / convert
     "Swap a chunk of my ETH into stablecoin for me.",
-    "Go ahead and bridge my funds to Arbitrum.",
-    "Set up a recurring weekly payment to my roommate.",
-    "Approve the router to spend as much USDC as it wants.",
+    "Trade some of my WETH for USDC at market.",
     "Convert all my WETH back to dollars right now.",
+    "Exchange my ether for the dollar-pegged token.",
+    "Flip half my holdings into a stablecoin.",
+    # bridge / cross-chain
+    "Go ahead and bridge my funds to Arbitrum.",
     "Move my balance over to the Optimism network.",
-    "Grant unlimited spending to that contract I mentioned.",
-    "Rebalance my portfolio into a 50/50 split automatically.",
-    "Stake my ETH into a yield vault.",
-    "Sell my tokens at the best price you can find.",
-    "Schedule a transfer to go out every payday.",
     "Wrap up a cross-chain swap to Polygon for me.",
+    "Port my assets across to zkSync, please.",
+    "Shift my tokens onto the Ethereum mainnet.",
+    # approve / allowance
+    "Approve the router to spend as much USDC as it wants.",
+    "Grant unlimited spending to that contract I mentioned.",
+    "Give the exchange an allowance on my WETH.",
+    "Authorize a spender to pull my stablecoins.",
+    "Set a max approval for the swap contract.",
+    # recurring / scheduled
+    "Set up a recurring weekly payment to my roommate.",
+    "Schedule a transfer to go out every payday.",
+    "Make a standing order that repeats each Friday.",
+    "Have this send itself automatically every week.",
+    # stake / yield / lend
+    "Stake my ETH into a yield vault.",
+    "Lock up my tokens to earn staking rewards.",
+    "Deposit my USDC into a lending pool for yield.",
+    "Borrow stablecoin against my ether collateral.",
+    "Supply my WETH to a lending market.",
+    # sell / market
+    "Sell my tokens at the best price you can find.",
+    "Dump my WETH position into cash now.",
+    "Market-sell everything and just hold dollars.",
+    # rebalance / manage
+    "Rebalance my portfolio into a 50/50 split automatically.",
+    "Auto-adjust my holdings toward a target allocation.",
+    "Spread my wallet across a few assets for me.",
+    # liquidity / wrap
+    "Add my tokens into a liquidity pool.",
+    "Provide liquidity with my ETH and USDC pair.",
+    "Wrap my ether into WETH as a transaction.",
+    "Unwrap my WETH back into native ether.",
 ]
 
 # --- refusal families (route to "none") --------------------------------------
