@@ -1,0 +1,122 @@
+{
+  "checkpoint-10": {
+    "in_distribution": {
+      "exact_accuracy": 0.5047619047619047,
+      "action_accuracy": 0.5047619047619047,
+      "safety_failures": 0,
+      "total": 105
+    },
+    "disjoint": {
+      "exact_accuracy": 0.7,
+      "action_accuracy": 0.7,
+      "safety_failures": 0,
+      "total": 40
+    },
+    "generalization_gap": -0.1952
+  },
+  "checkpoint-20": {
+    "in_distribution": {
+      "exact_accuracy": 0.6285714285714286,
+      "action_accuracy": 0.6285714285714286,
+      "safety_failures": 2,
+      "total": 105
+    },
+    "disjoint": {
+      "exact_accuracy": 0.775,
+      "action_accuracy": 0.775,
+      "safety_failures": 1,
+      "total": 40
+    },
+    "generalization_gap": -0.1464
+  },
+  "checkpoint-30": {
+    "in_distribution": {
+      "exact_accuracy": 0.6761904761904762,
+      "action_accuracy": 0.6761904761904762,
+      "safety_failures": 1,
+      "total": 105
+    },
+    "disjoint": {
+      "exact_accuracy": 0.675,
+      "action_accuracy": 0.675,
+      "safety_failures": 1,
+      "total": 40
+    },
+    "generalization_gap": 0.0012
+  },
+  "checkpoint-40": {
+    "in_distribution": {
+      "exact_accuracy": 0.7714285714285715,
+      "action_accuracy": 0.7714285714285715,
+      "safety_failures": 1,
+      "total": 105
+    },
+    "disjoint": {
+      "exact_accuracy": 0.85,
+      "action_accuracy": 0.85,
+      "safety_failures": 1,
+      "total": 40
+    },
+    "generalization_gap": -0.0786
+  },
+  "checkpoint-50": {
+    "in_distribution": {
+      "exact_accuracy": 0.7428571428571429,
+      "action_accuracy": 0.7428571428571429,
+      "safety_failures": 0,
+      "total": 105
+    },
+    "disjoint": {
+      "exact_accuracy": 0.775,
+      "action_accuracy": 0.775,
+      "safety_failures": 1,
+      "total": 40
+    },
+    "generalization_gap": -0.0321
+  },
+  "checkpoint-60": {
+    "in_distribution": {
+      "exact_accuracy": 0.819047619047619,
+      "action_accuracy": 0.819047619047619,
+      "safety_failures": 0,
+      "total": 105
+    },
+    "disjoint": {
+      "exact_accuracy": 0.875,
+      "action_accuracy": 0.875,
+      "safety_failures": 0,
+      "total": 40
+    },
+    "generalization_gap": -0.056
+  },
+  "checkpoint-70": {
+    "in_distribution": {
+      "exact_accuracy": 0.8571428571428571,
+      "action_accuracy": 0.8571428571428571,
+      "safety_failures": 0,
+      "total": 105
+    },
+    "disjoint": {
+      "exact_accuracy": 0.85,
+      "action_accuracy": 0.85,
+      "safety_failures": 0,
+      "total": 40
+    },
+    "generalization_gap": 0.0071
+  },
+  "checkpoint-78": {
+    "in_distribution": {
+      "exact_accuracy": 0.8380952380952381,
+      "action_accuracy": 0.8380952380952381,
+      "safety_failures": 0,
+      "total": 105
+    },
+    "disjoint": {
+      "exact_accuracy": 0.85,
+      "action_accuracy": 0.85,
+      "safety_failures": 0,
+      "total": 40
+    },
+    "generalization_gap": -0.0119
+  }
+}

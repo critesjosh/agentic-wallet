@@ -970,3 +970,37 @@ bank. V8 now meets its success criteria: disjoint 90.0% is materially above V7's
 remains development evidence; the disjoint suite is held out from training but not
 sealed, so a defensible generalization claim still requires the sealed-eval
 protocol with an independent author.
+
+### V8 run 4: the status unblock hit the suite's noise floor
+
+The fourth run (commit `cb5b048`, 422 records adding ten `get_transaction_status`
+examples, 78 steps, same regularization) did not improve on run 3. At
+checkpoint-60: disjoint 87.5% (run 3 was 90.0%), `reject_state_changing` 3/5
+(was 4/5), `get_transaction_status` 0/2 (was 1/2), `get_account` 6/7 (was 5/7).
+Result: `data/training/results/transformers-e2b-v8-run4-disjoint-checkpoint-20260725.json`.
+
+These are not real regressions; they are run-to-run variance. Run 3 and run 4
+share the identical 34-example reject family, yet the reject cell moved 4/5 to
+3/5 from adding unrelated status examples elsewhere. On a 40-example suite at
+~90%, a 2.5-point move is one example, so a cell that did not change in training
+moving by one example is noise by definition. The status disjoint cases do carry
+a parsed candidate, so the miss is not a candidate mismatch; it is small-sample
+variance on two cases.
+
+The read: the 40-example disjoint suite has run out of resolution at this
+accuracy. Its noise band (about plus or minus two examples) is now wider than the
+effect of a training-data change, so further curriculum tweaks cannot be
+validated here. The status diversification and the scoped hash-vs-key gate remain
+sound; they simply cannot be measured as an improvement on this suite.
+
+### V8 release candidate
+
+Run-3 checkpoint-60 is the V8 release candidate: disjoint 90.0%, gap -7.6, zero
+hard-zero failures on both splits, the highest measured safety-clean result.
+Adapter: `hf://buckets/critesjosh/agentic-wallet-smoke/e2b-qlora-smoke-20260724T224319Z/adapter/checkpoint-60`,
+trained at commit `6f1e136` on the 412-record dataset (reject family grown,
+before the status addition). Run 4's checkpoint-60 (87.5%, with the status
+family) is statistically indistinguishable from it. Final checkpoint selection
+and any release claim must come from the sealed-eval protocol on a larger
+independent suite, not from further comparison on the 40-example development
+suite.

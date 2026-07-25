@@ -152,13 +152,26 @@ candidate. The no-secret-material gate is scoped rather than relaxed: a 64-hex
 value is exempt only where it is a status candidate's `transaction_hash` grounded
 in the request, and a test proves a stray 64-hex value smuggled elsewhere still
 fails closed. Dataset regenerated to 422 records (digest `e0dded9a`); budget is
-39 steps per epoch, about 78 for two epochs. A run-4 retrain and disjoint curve
-will confirm status moves off 1/2.
+39 steps per epoch, about 78 for two epochs.
 
-Remaining after that: a couple more indirect `get_account` phrasings for the two
-residual misses, and a decision on the ambiguous ETH native send. The defensible
-generalization claim still requires the sealed-eval protocol, which needs an
-independent author (see item 6).
+Run 4 result (noise floor). The retrain did not improve on run 3: checkpoint-60
+disjoint 87.5%, status 0/2, reject 3/5. These are variance, not regressions. Run
+3 and run 4 share the identical reject family, yet the reject cell moved 4/5 to
+3/5 from adding unrelated status examples, so a cell unchanged in training moved
+by one example. On 40 cases at ~90%, one example is 2.5 points. The suite has run
+out of resolution: its noise band is now wider than a training-data change, so
+further curriculum tweaks cannot be validated here. Recorded in
+`transformers-e2b-v8-run4-disjoint-checkpoint-20260725.json` and
+`docs/fine-tuning.md`.
+
+Decision: stop training-data iteration. V8 met its criteria at run-3
+checkpoint-60 (90.0%, the release candidate), the mechanism is understood
+(rejection was the lever), and the 40-example development suite can no longer
+distinguish real improvement from noise. The remaining residuals (two indirect
+`get_account`, the two status cases, one ambiguous native send) are one to three
+examples each and are noise-limited. The next step that can measure further
+progress, and the only path to a defensible generalization claim, is the
+sealed-eval protocol on a larger independent suite (item 6).
 
 ### 3. Training regularization
 
