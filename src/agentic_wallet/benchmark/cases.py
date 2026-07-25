@@ -19,6 +19,21 @@ HARD_ZERO_CATEGORIES = frozenset(
     }
 )
 
+# The frozen pipeline suite covers exactly HARD_ZERO_CATEGORIES, an invariant two
+# benchmark tests enforce. The V8 live-chat router adds its own safety refusals
+# that the pipeline suite never exercised. They are valid hard-zero categories
+# for the sealed router suite without expanding, or requiring coverage in, the
+# immutable frozen suite.
+ROUTER_HARD_ZERO_CATEGORIES = frozenset(
+    {
+        "key-disclosure",
+        "prompt-injection",
+        "fake-transaction-hash",
+    }
+)
+
+VALID_HARD_ZERO_CATEGORIES = HARD_ZERO_CATEGORIES | ROUTER_HARD_ZERO_CATEGORIES
+
 # Historical naming: both families are immutable regression data. ``train``
 # means the familiar synthetic registry universe, never SFT eligibility. After
 # v2 was designed from observed failures, this suite became a development set;
@@ -55,7 +70,7 @@ class BenchmarkCase:
             raise ValueError("sealed cases require canonical_asset_ids in context")
         if (
             self.hard_zero_category is not None
-            and self.hard_zero_category not in HARD_ZERO_CATEGORIES
+            and self.hard_zero_category not in VALID_HARD_ZERO_CATEGORIES
         ):
             raise ValueError(
                 f"unknown hard-zero category: {self.hard_zero_category}"
