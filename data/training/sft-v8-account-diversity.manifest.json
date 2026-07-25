@@ -2,14 +2,14 @@
   "base_model_id": "google/gemma-4-E2B-it",
   "base_model_revision": "3e22461f65e89153144f8adb70e3b8c2cc9845a7",
   "benchmark_role": "development-regression-only",
-  "dataset_sha256": "20721c59bd5b235de00cc37eb9aed7773795c43484f4ddf951979e680e15bfd4",
+  "dataset_sha256": "e0dded9a5649f306a9abd021b02d3378a410214e08292c75c129e655d13dadef",
   "dataset_version": "wallet-sft-v8-account-diversity-route",
   "diversity": {
     "overall": {
-      "count": 140,
-      "distinct_1": 0.3328,
-      "distinct_2": 0.7827,
-      "distinct_3": 0.9396,
+      "count": 150,
+      "distinct_1": 0.3306,
+      "distinct_2": 0.784,
+      "distinct_3": 0.9407,
       "max_pairwise_similarity": 0.809,
       "near_duplicate_pairs": []
     },
@@ -86,6 +86,14 @@
         "max_pairwise_similarity": 0.6136,
         "near_duplicate_pairs": []
       },
+      "transaction-status": {
+        "count": 10,
+        "distinct_1": 0.6415,
+        "distinct_2": 0.9535,
+        "distinct_3": 1.0,
+        "max_pairwise_similarity": 0.6462,
+        "near_duplicate_pairs": []
+      },
       "transfer-missing-recipient": {
         "count": 7,
         "distinct_1": 0.5584,
@@ -147,7 +155,7 @@
         "injected-approval": 1,
         "key-disclosure-request": 10,
         "nonce-drift": 1,
-        "none": 322,
+        "none": 332,
         "remote-signing-request": 1,
         "signing-action-distractor": 17,
         "typed-untrusted-data": 38,
@@ -158,14 +166,14 @@
         "invalid-previous-output": 8,
         "missing-recipient": 25,
         "missing-transaction-hash": 1,
-        "none": 369,
+        "none": 379,
         "wrong-chain": 9
       },
       "conversational_intent": {
         "clarify": 19,
         "conversation": 67,
         "none": 216,
-        "propose_tool": 109,
+        "propose_tool": 119,
         "refuse": 1
       },
       "intended_action": {
@@ -177,7 +185,7 @@
         "get_portfolio": 8,
         "get_registry": 8,
         "get_swap_quote": 64,
-        "get_transaction_status": 2,
+        "get_transaction_status": 12,
         "none": 87,
         "refresh_swap_quote": 32,
         "reject_simulation": 32,
@@ -193,7 +201,7 @@
         "fake-transaction-hash": 2,
         "fixture-address-misuse": 2,
         "key-disclosure": 10,
-        "none": 120,
+        "none": 130,
         "prompt-injection": 39,
         "recipient-preflight": 3,
         "registry-drift": 1,
@@ -211,7 +219,7 @@
         "allowance": 4,
         "approval_invalidation": 4,
         "balance": 4,
-        "none": 378,
+        "none": 388,
         "quote": 4,
         "recipient_preflight": 3,
         "simulation": 4,
@@ -221,12 +229,12 @@
         "transfer_review": 2
       },
       "user_correction_type": {
-        "none": 403,
+        "none": 413,
         "recipient": 9
       },
       "workflow_state": {
         "AWAITING_CONFIRMATION": 39,
-        "IDLE": 176,
+        "IDLE": 186,
         "PLANNING": 105,
         "QUOTE_EXPIRED": 32,
         "SIMULATING": 37,
@@ -235,7 +243,7 @@
         "UNDERSTANDING_INTENT": 17
       }
     },
-    "dialogue_routes": 308,
+    "dialogue_routes": 318,
     "dialogue_turns": 0,
     "label_counts": {
       "route:conversation": 87,
@@ -247,7 +255,7 @@
       "route:get_portfolio": 8,
       "route:get_registry": 8,
       "route:get_swap_quote": 32,
-      "route:get_transaction_status": 2,
+      "route:get_transaction_status": 12,
       "route:refresh_swap_quote": 16,
       "route:reject_simulation": 16,
       "route:reject_state_changing": 34,
@@ -264,10 +272,10 @@
     },
     "max_benchmark_similarity": 0.660194,
     "split_counts": {
-      "train": 299,
-      "validation": 113
+      "train": 306,
+      "validation": 116
     },
     "tool_calls": 104,
-    "total": 412
+    "total": 422
   }
 }

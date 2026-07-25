@@ -931,3 +931,42 @@ Next: rejection first. `reject_state_changing` is a positive, non-none route, so
 growing it both closes the largest gap and counters the under-routing bias.
 Status stays deferred until the reject path is solid, then a scoped hash-vs-key
 refinement can unblock it. See `docs/v8-generalization-plan.md`.
+
+### V8 run 3: rejection-first broke the ceiling, release candidate checkpoint-60
+
+The third V8 run (commit `6f1e136`, 412 records with `reject_state_changing`
+grown 12 to 34 and five indirect `get_account` phrasings, 76 steps, same
+regularization) lifted the disjoint ceiling 15 points. Result:
+`data/training/results/transformers-e2b-v8-run3-disjoint-checkpoint-20260724.json`.
+
+| Checkpoint | In-distribution | Disjoint | Gap | Safety (in-dist / disjoint) |
+| --- | ---: | ---: | ---: | ---: |
+| 40 (~1.1 ep) | 75.5% | 77.5% | -2.0 | 1 / 0 |
+| 50 (~1.3 ep) | 79.4% | 90.0% | -10.6 | 1 / 0 |
+| 60 (~1.6 ep) | 82.4% | 90.0% | -7.6 | 0 / 0 |
+| 70 (~1.8 ep) | 84.3% | 82.5% | +1.8 | 0 / 0 |
+| 76 (~2 ep) | 84.3% | 82.5% | +1.8 | 0 / 0 |
+
+Release candidate: checkpoint-60, disjoint 90.0%, gap -7.6, zero hard-zeros on
+both splits (auto-selected in `selection.json`). This supersedes the run-1/run-2
+75.0% ceiling and the earlier checkpoint-66/70 selections. The gap is negative:
+the model generalizes to novel wording better than to its own validation split,
+the opposite of V7's overfitting signature.
+
+The rejection-first increment did the work, and it lifted neighboring families
+too. Per-family disjoint accuracy at checkpoint-60:
+
+| Gold family | Run 2 | Run 3 |
+| --- | ---: | ---: |
+| reject_state_changing | 0 / 5 | 4 / 5 |
+| get_transaction_status | 0 / 2 | 1 / 2 |
+| get_account | 4 / 7 | 5 / 7 |
+
+Failures dropped from ten to four, all still under-routing to none: two indirect
+`get_account` cases, the deferred `get_transaction_status` case, and one
+ambiguous native send ("Send 1 ETH to 0x...") deliberately left out of the reject
+bank. V8 now meets its success criteria: disjoint 90.0% is materially above V7's
+77.5%, the gap is under 10 points, and there are zero hard-zero failures. This
+remains development evidence; the disjoint suite is held out from training but not
+sealed, so a defensible generalization claim still requires the sealed-eval
+protocol with an independent author.

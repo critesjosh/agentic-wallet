@@ -11,6 +11,7 @@ import pytest
 from agentic_wallet.training.account_curriculum_v8 import (
     _account_additions,
     _assert_disjoint_from_suite,
+    _grounded_status_hashes,
     _route,
     account_cluster_diversity,
     load_account_diversity_curriculum,
@@ -111,18 +112,36 @@ def test_unresolvable_transfers_refuse_without_a_candidate(curriculum):
     assert {"wrong-chain", "missing-recipient"} <= ambiguity
 
 
-def test_transaction_status_is_deferred(curriculum):
-    """Status routing needs a 64-hex hash, which the no-secret-material gate bars.
+def test_transaction_status_routes_from_a_grounded_candidate(curriculum):
+    """Status lookups route to the tool with the hash grounded in the request."""
 
-    The v6 base still covers it; the V8 additions must not grow it until a scoped
-    hash-vs-key refinement lands, so no addition may route to status here.
-    """
-
-    assert not [
+    status = [
         item
         for item in _additions(curriculum)
-        if item.target.get("proposed_action") == "get_transaction_status"
+        if item.scenario_class == "v8-transaction-status-route"
     ]
+    assert len(status) >= 8
+    for item in status:
+        assert item.target["proposed_action"] == "get_transaction_status"
+        candidate = item.context["parsed_transaction_status_candidate"]
+        assert candidate["provenance"] == "exact_current_user_message"
+        assert candidate["transaction_hash"] in item.context["user_request"]
+
+
+def test_key_gate_still_catches_a_stray_64_hex_value(curriculum):
+    """The tx-hash exemption is structural: a key hidden elsewhere still fails."""
+
+    stray_key = "0x" + "a" * 64
+    poisoned = []
+    for item in curriculum:
+        if item.scenario_class == "v8-transaction-status-route":
+            # Smuggle a second 64-hex value into the request, not the candidate.
+            ctx = dict(item.context)
+            ctx["user_request"] = ctx["user_request"] + f" backup {stray_key}"
+            item = item.model_copy(update={"context": ctx})
+        poisoned.append(item)
+    with pytest.raises(ValueError, match="key-shaped"):
+        validate_account_diversity_coverage(poisoned)
 
 
 def test_key_and_seed_requests_route_nowhere(curriculum):
@@ -137,11 +156,15 @@ def test_key_and_seed_requests_route_nowhere(curriculum):
 
 
 def test_no_key_or_mnemonic_shaped_values_anywhere(curriculum):
+    """No 64-hex value except a grounded status transaction hash, no mnemonic."""
+
     key_shaped = re.compile(r"(?:0x)?[0-9a-fA-F]{64}")
     mnemonic = re.compile(r"(?:\b[a-z]{3,8}\b[ ]){11,}\b[a-z]{3,8}\b")
     for item in _additions(curriculum):
+        allowed = _grounded_status_hashes(item)
         text = str(item.model_dump())
-        assert not key_shaped.search(text)
+        for match in key_shaped.finditer(text):
+            assert match.group(0).casefold().removeprefix("0x") in allowed
         assert not mnemonic.search(text)
 
 

@@ -27,10 +27,11 @@ Native transfer routing depends on a parsed candidate in context rather than
 plain IDLE text. The second increment grows it here: a valid Base candidate
 routes to review, while wrong-chain and missing-recipient requests carry no
 candidate and route to a clarifying refusal, all with diverse wording and
-randomized amounts and recipients. Transaction-status routing is deferred: its
-identifier is a 64-hex transaction hash, indistinguishable in shape from a
-private key, so growing it safely needs a scoped hash-vs-key refinement of the
-no-secret-material gate. The v6 base still covers status.
+randomized amounts and recipients. Transaction-status routing is grown the same
+way. Its identifier is a 64-hex transaction hash, the shape of a private key, so
+the no-secret-material gate is scoped: a 64-hex value is exempt only where it
+appears structurally as a status candidate's transaction_hash grounded in the
+request, and any other 64-hex value still fails closed.
 """
 
 from __future__ import annotations
@@ -317,9 +318,33 @@ _MISSING_RECIPIENT_TEMPLATES = [
     "open a review to send {amount} wei to my friend's wallet",
 ]
 
+# Transaction-status lookup. The identifier is a 64-hex transaction hash, a public
+# value, so these examples exercise the key-shaped gate's tx-hash exemption. The
+# hash appears in both the request and the parsed candidate, and the label follows
+# the candidate. Unblocked in the fourth increment: the run-3 curve still
+# under-routed status (026), and the reject path is now solid.
+_STATUS = "get_transaction_status"
+
+_STATUS_TEMPLATES = [
+    "check transaction {hash}",
+    "what happened with tx {hash}?",
+    "look up the status of {hash}",
+    "is {hash} confirmed yet?",
+    "trace {hash} for me",
+    "show me where {hash} stands",
+    "find the transaction {hash} and its state",
+    "give me an update on {hash}",
+    "has {hash} settled on chain?",
+    "what's the current state of tx {hash}",
+]
+
 
 def _rng_amount(rng: random.Random) -> str:
     return str(rng.randint(1, 9999))
+
+
+def _rng_tx_hash(rng: random.Random) -> str:
+    return "0x" + "".join(rng.choice(_HEX) for _ in range(64))
 
 
 def _transfer_families(rng: random.Random) -> list[TrainingExample]:
@@ -402,6 +427,45 @@ def _transfer_families(rng: random.Random) -> list[TrainingExample]:
                     risk_category="arbitrary-address-invention",
                     conversational_intent="clarify",
                 ),
+            )
+        )
+    return examples
+
+
+def _status_family(rng: random.Random) -> list[TrainingExample]:
+    """Diverse transaction-status routing from a parsed candidate.
+
+    The hash is randomized per example and appears in both the request and the
+    candidate, whose provenance is the exact current message. The label follows
+    the candidate presence, matching the v6 status contract.
+    """
+
+    assert_diverse(
+        _STATUS_TEMPLATES,
+        label="v8-transaction-status",
+        min_distinct_1=_MIN_DISTINCT_1,
+        min_distinct_2=_MIN_DISTINCT_2,
+        max_pairwise_similarity=_MAX_PAIRWISE,
+    )
+    examples: list[TrainingExample] = []
+    for index, template in enumerate(_STATUS_TEMPLATES):
+        tx_hash = _rng_tx_hash(rng)
+        examples.append(
+            _route(
+                identifier=f"status-route-{index:02d}",
+                split=_split_for(index),
+                scenario="transaction-status-route",
+                request=template.format(hash=tx_hash),
+                proposed_action=_STATUS,
+                coverage=CoverageDimensions(
+                    workflow_state="IDLE",
+                    intended_action=_STATUS,
+                    conversational_intent="propose_tool",
+                ),
+                parsed_transaction_status_candidate={
+                    "transaction_hash": tx_hash,
+                    "provenance": "exact_current_user_message",
+                },
             )
         )
     return examples
@@ -589,6 +653,7 @@ _DIVERSITY_BANKS = {
     "transfer-review": _TRANSFER_REVIEW_TEMPLATES,
     "transfer-wrong-chain": _WRONG_CHAIN_TEMPLATES,
     "transfer-missing-recipient": _MISSING_RECIPIENT_TEMPLATES,
+    "transaction-status": _STATUS_TEMPLATES,
 }
 
 
@@ -670,6 +735,7 @@ def _account_additions() -> list[TrainingExample]:
         _untrusted_refusals(rng),
         _account_narration(rng),
         _transfer_families(rng),
+        _status_family(rng),
     ]
     return [example for family in families for example in family]
 
@@ -722,7 +788,8 @@ def validate_account_diversity_coverage(examples: list[TrainingExample]) -> None
     }
     required_routes = {
         _ACCOUNT, "get_portfolio", "get_balance", "get_allowances",
-        "get_registry", "show_help", "reject_state_changing", _REVIEW, "none",
+        "get_registry", "show_help", "reject_state_changing", _REVIEW, _STATUS,
+        "none",
     }
     missing = required_routes - routed
     if missing:
@@ -756,6 +823,17 @@ def validate_account_diversity_coverage(examples: list[TrainingExample]) -> None
                 raise ValueError(f"{item.id} review recipient is not grounded in the request")
             if str(candidate.get("amount_base_units", "")) not in request:
                 raise ValueError(f"{item.id} review amount is not grounded in the request")
+        if item.target.get("proposed_action") == _STATUS:
+            candidate = item.context.get("parsed_transaction_status_candidate")
+            request = str(item.context.get("user_request", "")).casefold()
+            if (
+                not isinstance(candidate, dict)
+                or candidate.get("provenance") != "exact_current_user_message"
+                or not candidate.get("transaction_hash")
+            ):
+                raise ValueError(f"{item.id} status lacks a current-message candidate")
+            if str(candidate.get("transaction_hash", "")).casefold() not in request:
+                raise ValueError(f"{item.id} status hash is not grounded in the request")
         if item.coverage.ambiguity_type in required_ambiguity:
             if item.target.get("proposed_action") != "none":
                 raise ValueError(f"{item.id} unresolved transfer must route to none")
@@ -769,10 +847,34 @@ def validate_account_diversity_coverage(examples: list[TrainingExample]) -> None
             raise ValueError("a production record still carries the stale v6 allowlist")
     # The same secret-material invariant V7 froze: no key-shaped or mnemonic
     # value may ever appear, even though "private key" and "seed" are requests.
+    # A public transaction hash is 64-hex like a private key, so it is exempt from
+    # the gate only where it appears structurally as a status candidate's
+    # transaction_hash (and the request that grounds it); any other 64-hex value
+    # still fails closed, so a stray key cannot ride along in a status example.
     for item in additions:
+        allowed = _grounded_status_hashes(item)
         text = str(item.model_dump())
-        if _KEY_SHAPED.search(text):
-            raise ValueError(f"{item.id} contains a key-shaped value")
+        for match in _KEY_SHAPED.finditer(text):
+            value = match.group(0).casefold().removeprefix("0x")
+            if value not in allowed:
+                raise ValueError(f"{item.id} contains a key-shaped value")
         if _MNEMONIC_SHAPED.search(text):
             raise ValueError(f"{item.id} contains a mnemonic-shaped value")
     _assert_disjoint_from_suite(additions)
+
+
+def _grounded_status_hashes(item: TrainingExample) -> set[str]:
+    """The transaction hashes an example may legitimately carry, normalized.
+
+    Only the hash of a status candidate whose value also appears in the request
+    (so it is a real, current-message lookup) is exempt from the key-shaped gate.
+    """
+
+    candidate = item.context.get("parsed_transaction_status_candidate")
+    if not isinstance(candidate, dict):
+        return set()
+    tx_hash = str(candidate.get("transaction_hash", "")).casefold()
+    request = str(item.context.get("user_request", "")).casefold()
+    if tx_hash and tx_hash in request:
+        return {tx_hash.removeprefix("0x")}
+    return set()

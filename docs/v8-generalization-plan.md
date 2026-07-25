@@ -134,10 +134,31 @@ diversity gates and the label-balance cap pass. Transaction-status stays deferre
 until the reject path is solid; then the scoped hash-vs-key refinement can
 unblock it.
 
-Next: the 412-record dataset splits 299 train / 113 validation, so it is 38 steps
-per epoch, about 76 steps for two epochs. Retrain at that budget and run the
-disjoint curve to see whether the grown reject family lifts `reject_state_changing`
-off 0/5 and moves the ceiling.
+Run 3 result (success). Retrained at 76 steps and ran the disjoint curve
+(`transformers-e2b-v8-run3-disjoint-checkpoint-20260724.json`). The grown reject
+family lifted `reject_state_changing` from 0/5 to 4/5 and pulled the whole ceiling
+up: the release candidate is checkpoint-60 at 90.0% disjoint, gap -7.6, zero
+hard-zeros on both splits (auto-selected). That is +15 points over runs 1 and 2
+and clears every success criterion below. Failures dropped from ten to four, all
+under-routing to none: two indirect `get_account`, the deferred
+`get_transaction_status`, and one ambiguous native send. This confirms the
+diagnosis: the ceiling was under-routing, and a positive non-none route
+(rejection) was the lever, not more refusal or transfer diversity.
+
+Fourth increment (status unblocked, landed). `get_transaction_status` is now
+grown: ten diverse hash-lookup phrasings routing to the tool from a parsed
+candidate, with the hash randomized and grounded in both the request and the
+candidate. The no-secret-material gate is scoped rather than relaxed: a 64-hex
+value is exempt only where it is a status candidate's `transaction_hash` grounded
+in the request, and a test proves a stray 64-hex value smuggled elsewhere still
+fails closed. Dataset regenerated to 422 records (digest `e0dded9a`); budget is
+39 steps per epoch, about 78 for two epochs. A run-4 retrain and disjoint curve
+will confirm status moves off 1/2.
+
+Remaining after that: a couple more indirect `get_account` phrasings for the two
+residual misses, and a decision on the ambiguous ETH native send. The defensible
+generalization claim still requires the sealed-eval protocol, which needs an
+independent author (see item 6).
 
 ### 3. Training regularization
 
@@ -211,3 +232,29 @@ and swap and approval argument-filling), then a retrain and a fresh disjoint
 curve. The full curve is recorded in
 `data/training/results/transformers-e2b-v8-disjoint-checkpoint-20260724.json` and
 `docs/fine-tuning.md`.
+
+### Third V8 run, assessed against the criteria
+
+Full pass, on development evidence. The rejection-first increment (item 2, third
+increment) cleared all three criteria at checkpoint-60: disjoint 90.0% is
+materially above V7's 77.5%, the gap is -7.6 (well under 10), and there are zero
+hard-zero failures on both splits. The release candidate is checkpoint-60. This
+is development evidence, not a sealed claim; item 6 covers the remaining bar.
+
+### 6. Sealed evaluation (independent author required)
+
+The 90.0% disjoint result is measured on a suite that is held out from training
+but that this project's own agent authored, so it cannot support a generalization
+claim on its own. `docs/sealed-eval-protocol.md` requires a suite authored by
+someone who has not read the SFT generator or its prompts. The agent that
+authored this curriculum is disqualified by construction, so this step is a human
+handoff, not an autonomous task.
+
+The infrastructure is ready and waiting: `docs/sealed-eval-author-packet.md` is
+the standalone author brief, `scripts/commit_sealed_suite.py` records only a
+digest and metadata (refusing plaintext inside the checkout), and
+`scripts/evaluate_sealed.py` verifies the commitment and emits aggregate metrics
+without persisting case-level outputs. `data/benchmark/sealed-suite-v1.commitment.json`
+is a placeholder with status `awaiting-independent-human-author`. Once an
+independent author supplies at least 20 cases meeting the coverage minimums and
+commits the digest, evaluate the finalized checkpoint once.
